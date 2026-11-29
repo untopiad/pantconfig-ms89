@@ -10,8 +10,11 @@
 //! - `/dev/hidrawN` carries the HID feature reports (configuration read/write).
 //! - `/dev/bus/usb/{bus}/{dev}` is needed for `USBDEVFS_RESET` (re-enumeration
 //!   after a polling-rate change); the `input` group does **not** cover it.
-//! - The shipped `99-panteon-ms89.rules` (`MODE="0660", TAG+="uaccess"`) grants
-//!   the active logind session an ACL on both nodes; no extra group is needed.
+//! - The shipped `99-panteon-ms89.rules` (`MODE="0660", TAG+="uaccess",
+//!   RUN{builtin}+="uaccess"`) grants the active logind session an ACL on both
+//!   nodes; no extra group is needed. The rule invokes the uaccess builtin
+//!   itself, so it does not depend on systemd's `73-seat-late.rules` ordering
+//!   and works with any numeric file prefix.
 
 use std::fs;
 use std::io;
@@ -348,6 +351,23 @@ mod tests {
                     );
                 }
             }
+        }
+    }
+
+    #[test]
+    fn udev_rule_invokes_uaccess_builtin_itself() {
+        // Contract: every line that tags the device for logind must also invoke
+        // the builtin, so ACLs do not depend on 73-seat-late.rules rule ordering.
+        let tagged: Vec<&str> = UDEV_RULE
+            .lines()
+            .filter(|l| !l.trim_start().starts_with('#') && l.contains("TAG+=\"uaccess\""))
+            .collect();
+        assert_eq!(tagged.len(), 2, "hidraw and usb rules must both be tagged");
+        for line in tagged {
+            assert!(
+                line.contains("RUN{builtin}+=\"uaccess\""),
+                "tag without self-invoked builtin depends on rule ordering: {line}"
+            );
         }
     }
 
