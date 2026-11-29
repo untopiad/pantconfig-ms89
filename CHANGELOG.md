@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-11-29
+
 ### Fixed
 - **udev**: правило `99-panteon-ms89.rules` теперь само вызывает `RUN{builtin}+="uaccess"`. Раньше тег `uaccess` добавлялся правилом с номером 99, а ACL выдавал builtin из systemd `73-seat-late.rules`, который отрабатывает раньше: на свежей системе после первого `udevadm trigger` доступ не появлялся (MODE применялся, ACL — нет). Теперь выдача ACL не зависит от номера правила и порядка обработки; срабатывает с первого события. +1 контрактный тест (access).
+
+### Docs
+- Оба README: секция «Сборка из исходников» (cargo build, udev-правило, check-access, тесты).
 
 ## [0.1.2] - 2026-11-24
 

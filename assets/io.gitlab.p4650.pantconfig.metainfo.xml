@@ -38,6 +38,12 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.1.3" date="2026-11-29">
+      <description>
+        <p>Исправлено udev-правило: доступ к устройству выдаётся с первого
+        события на любой systemd-системе, независимо от номера правила.</p>
+      </description>
+    </release>
     <release version="0.1.2" date="2026-11-24">
       <description>
         <p>Исправлена модалка доступа к устройству: окно больше не закрывается
