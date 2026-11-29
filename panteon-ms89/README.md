@@ -46,6 +46,29 @@
 `check-access` — диагностика доступа: проверяет правило и права на hidraw и
 USB-reset, возвращает 0 при готовности и 1 с причиной и командой установки.
 
+## Сборка из исходников
+
+Требуется Rust (тулчейн зафиксирован в `rust-toolchain.toml` — 1.86.0).
+
+```bash
+git clone https://github.com/untopiad/pantconfig-ms89
+cd pantconfig-ms89/panteon-ms89
+cargo build --release --locked --features gui --bins
+```
+
+Артефакты: `target/release/panteon-ms89` (CLI) и `target/release/panteon-gui`
+(GUI). Без `--features gui` собирается только CLI.
+
+Udev-правило ставится один раз (без него устройство не видно):
+
+```bash
+sudo cp udev/99-panteon-ms89.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=hidraw --subsystem-match=usb
+```
+
+Проверка готовности: `./target/release/panteon-ms89 check-access`.
+Тесты: `cargo test --quiet`.
+
 ## Использование
 
 **Запись по умолчанию — план (dry-run):** команда печатает кадры, но ничего не
